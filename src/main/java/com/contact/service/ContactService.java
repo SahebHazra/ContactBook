@@ -3,37 +3,36 @@ package com.contact.service;
 import com.contact.model.Contact;
 import com.contact.storage.ContactStorage;
 import com.contact.util.InvalidEnteryException;
+import com.contact.repository.ContactStorageDAO;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
 public class ContactService {
-    private ContactStorage storage;
+    private ContactStorageDAO contactStorageDAO;
     private static HashMap<Long, Contact> contactEntery;
 
-    public ContactService(ContactStorage storage) {
-        this.storage = storage;
-        // need old records
+    public ContactService(ContactStorageDAO contactStorageDAO) {
+        this.contactStorageDAO = contactStorageDAO;
         contactEntery = new HashMap<>();
     }
 
-    public boolean addContact(String name, long number) throws InvalidEnteryException {
+    public void addContact(String name, long number) throws InvalidEnteryException, SQLException {
         if (name == null || name.isBlank())
             throw new InvalidEnteryException("Invalid Entery For Name : " + name);
         if (number <= 1000_000_000)
             throw new InvalidEnteryException("Invalid Entery For Number : " + number);
-        if (contactEntery.containsKey(number)) {
-            System.out.println("The number alredy exist");
-            System.out.println("With name : " + contactEntery.get(number).getName());
-        } else {
-            Contact contact = new Contact(name, number);
+
+        Contact contact = new Contact(name, number);
+
+        if (contactStorageDAO.addContact(contact)) {
             contactEntery.put(number, contact);
-            // need to save
-            return true;
-        }
-        return false;
+            System.out.println("Contact Added");
+        } else
+            System.out.println("Fail to add new Contact");
     }
 
     public List<Contact> getAllContacts() {
@@ -47,11 +46,17 @@ public class ContactService {
                 .contains(name.toLowerCase())).forEach(System.out::println);
     }
 
-    public void searchFor(long number) {
-        if (contactEntery.containsKey(number))
+    public void searchFor(long number) throws SQLException, InvalidEnteryException {
+        if (contactEntery.containsKey(number)) {
             System.out.println("Found -> " + contactEntery.get(number));
-        else
-            System.out.println("The number wasn't saved yet");
+        } else {
+            Contact contact = contactStorageDAO.searchContact(number);
+            if (contact != null)
+                 System.out.println("Matched Enterys are");
+                
+                System.out.println("Found -> " + contact);
+        }
+        System.out.println("The number is't saved yet");
     }
 
     public boolean updateName(String name, long number) throws InvalidEnteryException {

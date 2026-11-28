@@ -30,9 +30,8 @@ public class App {
         try {
             ContactStorage storage = new ContactStorage();
             service = new ContactService(storage);
-            storage.loadDriver();
             System.out.println("hi");
-        } catch (ClassNotFoundException | SQLException e) {
+        } catch (Exception e) {
             System.out.println(e);
         }
 
@@ -62,15 +61,12 @@ public class App {
     }
 
     public static void runMenu(int option, ContactService service)
-            throws InvalidEnteryException, NumberFormatException, IOException {
+            throws InvalidEnteryException, NumberFormatException, SQLException {
         switch (option) {
             case 1 -> {
                 String name = takeInput("Enter Name : ");
                 Long number = Long.parseLong(takeInput("Enter Number : "));
-                if (service.addContact(name, number))
-                    System.out.println("Added : " + name);
-                else
-                    System.out.println("Fail to Add");
+                service.addContact(name, number);
             }
 
             case 2 -> {
