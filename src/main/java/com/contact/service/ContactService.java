@@ -39,28 +39,32 @@ public class ContactService {
         return new ArrayList<>(contactEntery.values());
     }
 
-    public void searchFor(String name) {
+    private void searchFormDB(List<Contact> contacts) {
         System.out.println("Matched Enterys are");
-
-        contactEntery.values().stream().filter(n -> n.getName().toLowerCase()
-                .contains(name.toLowerCase())).forEach(System.out::println);
+        int i = 0;
+        for (Contact foundContact : contacts) {
+            i++;
+            System.out.println(i + ": " + foundContact);
+        }
+        if (i == 0)
+            System.out.println("No matches Found!");
     }
 
-    public void searchFor(long number) throws SQLException, InvalidEnteryException {
+    public void searchForName(String name) throws SQLException {
+        searchFormDB(contactStorageDAO.searchContactForName(name));
+    }
+
+    public void searchForNumber(long number) throws SQLException, InvalidEnteryException {
         if (contactEntery.containsKey(number)) {
             System.out.println("Found -> " + contactEntery.get(number));
         } else {
-            System.out.println("Matched Enterys are");
-            boolean notFound = true;
-            for (Contact foundContact : contactStorageDAO.searchContact(number)) {
-                notFound = false;
-                System.out.println("The Number is Associated With Name : " + foundContact);
-            }
-            if (notFound)
-                System.out.println("No matches Found!");
+            searchFormDB(contactStorageDAO.searchContactForNumber(number));
         }
     }
 
+
+
+    
     public boolean updateName(String name, long number) throws InvalidEnteryException {
         if (contactEntery.containsKey(number)) {
             contactEntery.get(number).setName(name);
@@ -83,12 +87,6 @@ public class ContactService {
                 return true;
             }
         }
-        return false;
-    }
-
-    public boolean deleteContact(String name) {
-        searchFor(name);
-        System.out.println("Try to Delete the Contact by it's Respective Number");
         return false;
     }
 
