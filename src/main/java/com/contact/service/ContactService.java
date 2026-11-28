@@ -50,13 +50,15 @@ public class ContactService {
         if (contactEntery.containsKey(number)) {
             System.out.println("Found -> " + contactEntery.get(number));
         } else {
-            Contact contact = contactStorageDAO.searchContact(number);
-            if (contact != null)
-                 System.out.println("Matched Enterys are");
-                
-                System.out.println("Found -> " + contact);
+            System.out.println("Matched Enterys are");
+            boolean notFound = true;
+            for (Contact foundContact : contactStorageDAO.searchContact(number)) {
+                notFound = false;
+                System.out.println("The Number is Associated With Name : " + foundContact);
+            }
+            if (notFound)
+                System.out.println("No matches Found!");
         }
-        System.out.println("The number is't saved yet");
     }
 
     public boolean updateName(String name, long number) throws InvalidEnteryException {
