@@ -19,26 +19,6 @@ public class ContactStorage {
 
     }
 
-    // public void loadDriver() throws ClassNotFoundException, SQLException {
-    //     Class.forName("com.mysql.cj.jdbc.Driver");
-
-    //     String url = "jdbc:mysql://localhost:3306/demodb";
-    //     String user = "root";
-    //     String password = "saheb";
-    //     Connection connection = DriverManager.getConnection(url, user, password);
-
-    //     Statement statement = connection.createStatement();
-
-    //     String quary = """
-    //             INSERT INTO users
-    //             VALUES("saheb",24,"active");
-    //             """;
-    //     statement.executeUpdate(quary);
-
-    //     statement.close();
-    //     connection.close();
-
-    // }
 
     public boolean saveInTextFile(List<Contact> contacts) throws IOException {
         File file = new File(TXT);
