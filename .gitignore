@@ -1,9 +1,11 @@
 .mvn
+.env
+.vscode
+
 target/*
 *.class
-*/*.class
-src/test/*
-.vscode/*
+
+
 *.md
 LocalContacts.txt
 
