@@ -1,4 +1,4 @@
-package com.contact.util;
+package com.contact.book.util;
 
 public class InvalidEnteryException extends Exception {
     public InvalidEnteryException(String message) {

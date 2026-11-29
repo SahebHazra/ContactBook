@@ -1,6 +1,6 @@
-package com.contact.model;
+package com.contact.book.model;
 
-import com.contact.util.InvalidEnteryException;
+import com.contact.book.util.InvalidEnteryException;
 
 public class Contact {
     private String name;
