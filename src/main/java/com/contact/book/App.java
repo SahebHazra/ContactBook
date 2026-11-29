@@ -1,15 +1,18 @@
-package com.contact;
+package com.contact.book;
 
-import com.contact.service.ContactService;
-import com.contact.storage.ContactStorage;
-import com.contact.util.InvalidEnteryException;
+import com.contact.book.repository.ContactStorageDAO;
+import com.contact.book.service.ContactService;
+import com.contact.book.util.InvalidEnteryException;
 
+import java.io.EOFException;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 public class App {
     private static boolean isEnd;
+    private static ContactService service;
     private static final Scanner sc = new Scanner(System.in);
 
     public static void menu() {
@@ -24,32 +27,33 @@ public class App {
     }
 
     public static void main(String args[]) {
-
-        ContactService service = null;
-
         try {
-            ContactStorage storage = new ContactStorage();
-            service = new ContactService(storage);
-            System.out.println("hi");
+            ContactStorageDAO contactStorageDAO = new ContactStorageDAO();
+            service = new ContactService(contactStorageDAO);
         } catch (Exception e) {
             System.out.println(e);
         }
 
-        if (service == null)
+        if (service == null) {
+            System.out.println("Contact Service has Not Initialized");
             return;
+        }
 
         while (!isEnd) {
             menu();
             System.out.print("\nChoose : ");
             try {
-                int option = Integer.parseInt(sc.nextLine());
-                runMenu(option, service);
+                String option = sc.nextLine().trim();
+                runMenu(option);
             } catch (NumberFormatException | InvalidEnteryException e) {
-                System.out.println(e);
+                System.out.println("Invalid Input : " + e.getMessage());
+            } catch (SQLException e) {
+                System.out.println("Server Data Handeling Exception : " + e.getMessage());
+            } catch (NoSuchElementException | EOFException e) {
+                System.out.println("Program Tarmineted Forcefully : " + e.getMessage());
             } catch (IOException e) {
-                System.out.println(e);
+                System.out.println("File System Error : " + e.getMessage());
             }
-            System.out.println();
         }
 
     }
@@ -60,16 +64,16 @@ public class App {
         return input;
     }
 
-    public static void runMenu(int option, ContactService service)
-            throws InvalidEnteryException, NumberFormatException, SQLException {
+    public static void runMenu(String option)
+            throws InvalidEnteryException, NumberFormatException, SQLException, IOException {
         switch (option) {
-            case 1 -> {
+            case "1" -> {
                 String name = takeInput("Enter Name : ");
                 Long number = Long.parseLong(takeInput("Enter Number : "));
                 service.addContact(name, number);
             }
 
-            case 2 -> {
+            case "2" -> {
                 var contacts = service.getAllContacts();
                 if (contacts.isEmpty()) {
                     System.out.println("No contacts available.");
@@ -79,73 +83,50 @@ public class App {
                 }
             }
 
-            case 3 -> {
+            case "3" -> {
                 System.out.println("1. Search by Name");
                 System.out.println("2: Search by Number ");
                 String type = takeInput("TYPE : ");
 
                 if (type.equals("1")) {
                     String name = takeInput("Enter Name : ");
-                    service.searchFor(name);
+                    service.searchForName(name);
                 } else if (type.equals("2")) {
                     Long number = Long.parseLong(takeInput("Enter Number : "));
-                    service.searchFor(number);
+                    service.searchForNumber(number);
                 } else
                     System.out.println("Not a Valid Type");
             }
 
-            case 4 -> {
+            case "4" -> {
                 System.out.println("1. Update the Name");
                 System.out.println("2: Update the Number ");
                 String type = takeInput("TYPE : ");
 
+                if (type != "1" && type != "2") {
+                    System.out.println("Not a Valid Type");
+                    return;
+                }
                 Long OGNumber = Long.parseLong(takeInput("Enter originalNumber : "));
                 if (type.equals("1")) {
                     String name = takeInput("Enter newName : ");
-                    if (service.updateName(name, OGNumber))
-                        System.out.println("Updated Sucessfully");
-                    else
-                        System.out.println("Failed to Update!");
+                    service.updateName(name, OGNumber);
 
                 } else if (type.equals("2")) {
                     Long newNumber = Long.parseLong(takeInput("Enter newNumber : "));
-                    if (service.updateNumber(OGNumber, newNumber))
-                        System.out.println("Updated Sucessfully");
-                    else
-                        System.out.println("Failed to Update!");
-
-                } else
-                    System.out.println("Not a Valid Type");
+                    service.updateNumber(OGNumber, newNumber);
+                }
             }
 
-            case 5 -> {
-                System.out.println("1. Delete Contact of Name");
-                System.out.println("2: Delete Contact of Number ");
-                String type = takeInput("TYPE : ");
-
-                if (type.equals("1")) {
-                    String name = takeInput("Enter Name : ");
-                    if (service.deleteContact(name))
-                        System.out.println("Deleted Sucessfully");
-                    else
-                        System.out.println("Failed to Delete!");
-
-                } else if (type.equals("2")) {
-                    Long number = Long.parseLong(takeInput("Enter Number : "));
-                    if (service.deleteContact(number))
-                        System.out.println("Deleted Sucessfully");
-                    else
-                        System.out.println("Failed to Delete!");
-
-                } else
-                    System.out.println("Not a Valid Type");
-
+            case "5" -> {
+                Long number = Long.parseLong(takeInput("Enter Number : "));
+                service.deleteContact(number);
             }
 
-            case 6 -> service.saveInTextFile();
+            case "6" -> service.saveContactsLocally();
 
-            case 7 -> {
-                service.saveInTextFile();
+            case "7" -> {
+                service.saveContactsLocally();
                 System.out.println("Good Bye!");
                 isEnd = true;
             }
