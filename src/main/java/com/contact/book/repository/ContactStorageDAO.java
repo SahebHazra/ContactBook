@@ -1,8 +1,7 @@
-package com.contact.repository;
+package com.contact.book.repository;
 
-import com.contact.model.Contact;
-import com.contact.util.InvalidEnteryException;
-import com.mysql.cj.xdevapi.Statement;
+import com.contact.book.model.Contact;
+import com.contact.book.util.InvalidEnteryException;
 
 import io.github.cdimascio.dotenv.Dotenv;
 import java.sql.Connection;
@@ -10,10 +9,9 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.NoSuchElementException;
 
 public class ContactStorageDAO {
@@ -25,8 +23,8 @@ public class ContactStorageDAO {
 
     static {
         if (DB_URL == null || DB_USER == null || DB_PASSWORD == null) {
-            System.out.println("Please Initilize your .env file");
-            System.out.println("Fill the requird DB_URL, DB_USER, DB_PASSWORD");
+            throw new IllegalStateException(
+                    "Missing database configuration in .env");
         }
     }
 
@@ -91,6 +89,28 @@ public class ContactStorageDAO {
                 PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
             preparedStatement.setString(1, name);
             return getContactsListOf(preparedStatement);
+        }
+    }
+
+    public boolean updateName(String newName, long number) throws SQLException {
+        String sql = "ALTER TABLE contacts SET name=? WHERE number=?";
+        try (Connection connection = getConnection();
+                PreparedStatement preparedStatement = connection.prepareStatement(sql);) {
+            preparedStatement.setString(1, newName);
+            preparedStatement.setLong(2, number);
+
+            return preparedStatement.executeUpdate() > 0;
+        }
+    }
+
+    public boolean updateNumber(long oldNumber, long newNumber) throws SQLException {
+        String sql = "ALTER TABLE contacts SET number=? WHERE number=?";
+        try (Connection connection = getConnection();
+                PreparedStatement preparedStatement = connection.prepareStatement(sql);) {
+            preparedStatement.setLong(1, newNumber);
+            preparedStatement.setLong(2, oldNumber);
+
+            return preparedStatement.executeUpdate() > 0;
         }
     }
 
