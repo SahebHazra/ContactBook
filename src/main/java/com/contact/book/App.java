@@ -51,8 +51,12 @@ public class App {
                 System.out.println("Server Data Handeling Exception : " + e.getMessage());
             } catch (NoSuchElementException | EOFException e) {
                 System.out.println("Program Tarmineted Forcefully : " + e.getMessage());
+                return;
             } catch (IOException e) {
                 System.out.println("File System Error : " + e.getMessage());
+            } catch (Exception e) {
+                e.printStackTrace();
+                return;
             }
         }
 

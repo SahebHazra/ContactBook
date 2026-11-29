@@ -19,14 +19,18 @@ public class ContactService {
         contactEntery = new HashMap<>();
     }
 
+    private boolean isValid_10_Digit_PhoneNumber(long number) {
+        int length = Long.toString(number).length();
+        return length == 10;
+    }
+
     public void addContact(String name, long number) throws InvalidEnteryException, SQLException {
         if (name == null || name.isBlank())
             throw new InvalidEnteryException("Invalid Entery For Name : " + name);
-        if (number <= 1000_000_000)
+        if (!isValid_10_Digit_PhoneNumber(number))
             throw new InvalidEnteryException("Invalid Entery For Number : " + number);
 
         Contact contact = new Contact(name, number);
-
         if (contactStorageDAO.addContact(contact)) {
             contactEntery.put(number, contact);
             System.out.println("Contact Added");
@@ -63,42 +67,47 @@ public class ContactService {
 
     public void updateName(String name, long number) throws InvalidEnteryException, SQLException {
 
-        if (number <= 1000_000_000) {
+        if (!isValid_10_Digit_PhoneNumber(number)) {
             System.out.println("Please check the number!");
+            return;
+        }
+
+        if (contactStorageDAO.updateName(name, number)) {
+            if (contactEntery.containsKey(number))
+                contactEntery.get(number).setName(name);
+            System.out.println("The Name is Updated");
         } else {
-            if (contactStorageDAO.updateName(name, number)) {
-                if (contactEntery.containsKey(number))
-                    contactEntery.get(number).setName(name);
-                System.out.println("The Name is Updated");
-            } else {
-                System.out.println("Fail to Update");
-            }
+            System.out.println("Fail to Update");
         }
     }
 
     public void updateNumber(long oldNumber, long newNumber) throws InvalidEnteryException, SQLException {
 
-        if ((oldNumber > 1000_000_000) && (newNumber > 1000_000_000)) {
-            if (contactStorageDAO.updateNumber(oldNumber, newNumber)) {
-                String name = contactEntery.get(oldNumber).getName();
-                if (contactEntery.containsKey(oldNumber)) {
-                    contactEntery.remove(oldNumber);
-                    contactEntery.put(newNumber, new Contact(name, newNumber));
-                }
-                System.out.println("The Name is Updated");
-            } else {
-                System.out.println("Fail to Update");
-            }
-        } else {
+        if (!isValid_10_Digit_PhoneNumber(oldNumber) || !isValid_10_Digit_PhoneNumber(newNumber)) {
             System.out.println("Please check the number!");
+            return;
+        }
+
+        if (contactStorageDAO.updateNumber(oldNumber, newNumber)) {
+            String name = contactEntery.get(oldNumber).getName();
+            if (contactEntery.containsKey(oldNumber)) {
+                contactEntery.remove(oldNumber);
+                contactEntery.put(newNumber, new Contact(name, newNumber));
+            }
+            System.out.println("The Name is Updated");
+        } else {
+            System.out.println("Fail to Update");
         }
 
     }
 
     public void deleteContact(long number) throws SQLException {
-        if (number <= 1000_000_000) {
+        if (isValid_10_Digit_PhoneNumber(number)) {
             System.out.println("Please check the number!");
-        } else if (contactStorageDAO.deleteContact(number)) {
+            return;
+        }
+
+        else if (contactStorageDAO.deleteContact(number)) {
             if (contactEntery.containsKey(number)) {
                 contactEntery.remove(number);
             }

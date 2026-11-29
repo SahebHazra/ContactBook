@@ -14,6 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
+import javax.management.RuntimeErrorException;
+
 public class ContactStorageDAO {
 
     private static final Dotenv dotenv = Dotenv.load();
@@ -28,8 +30,12 @@ public class ContactStorageDAO {
         }
     }
 
-    private Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+    private Connection getConnection() {
+        try {
+            return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public boolean addContact(Contact contact) throws SQLException, InvalidEnteryException {
