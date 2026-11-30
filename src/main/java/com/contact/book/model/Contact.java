@@ -1,15 +1,12 @@
 package com.contact.book.model;
 
-import com.contact.book.util.*;
+import com.contact.book.util.FieldsChecker;
+import com.contact.book.util.InvalidEnteryException;
 
 public class Contact {
     private String name;
     private String number;
-    private static FieldsChecker checker;
-
-    static {
-        checker = new FieldsChecker();
-    }
+    private static final FieldsChecker checker = new FieldsChecker();
 
     public Contact(String name, String number) throws InvalidEnteryException {
         setName(name);
@@ -18,7 +15,7 @@ public class Contact {
 
     public void setName(String name) throws InvalidEnteryException {
         checker.checkFor_Name(name);
-        this.name = name;
+        this.name = name.trim();
     }
 
     public void setNumber(String number) throws InvalidEnteryException {
