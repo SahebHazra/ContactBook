@@ -3,7 +3,7 @@ package com.contact.book.service;
 import com.contact.book.model.Contact;
 import com.contact.book.repository.ContactStorageDAO;
 import com.contact.book.storage.LocalStorage;
-import com.contact.book.util.InvalidEnteryException;
+import com.contact.book.util.*;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -11,21 +11,16 @@ import java.util.List;
 
 public class ContactService {
     private ContactStorageDAO contactStorageDAO;
+    private FieldsChecker checker;
 
     public ContactService(ContactStorageDAO contactStorageDAO) {
         this.contactStorageDAO = contactStorageDAO;
-    }
-
-    private void checkFor_10_Digit_PhoneNumber(long number) throws InvalidEnteryException {
-        int length = Long.toString(number).length();
-        if (length != 10)
-            throw new InvalidEnteryException("Invalid Number Length,  : " + number);
+        checker = new FieldsChecker();
     }
 
     public void addContact(String name, long number) throws InvalidEnteryException, SQLException {
-        if (name == null || name.isBlank())
-            throw new InvalidEnteryException("Invalid Entery For Name : " + name);
-        checkFor_10_Digit_PhoneNumber(number);
+        checker.checkFor_Name(name);
+        checker.checkFor_10_Digit_PhoneNumber(number);
 
         Contact contact = new Contact(name, number);
         if (contactStorageDAO.addContact(contact)) {
@@ -59,7 +54,9 @@ public class ContactService {
 
     public void updateName(String name, long number) throws InvalidEnteryException, SQLException {
 
-        checkFor_10_Digit_PhoneNumber(number);
+        checker.checkFor_Name(name);
+        checker.checkFor_10_Digit_PhoneNumber(number);
+
         if (contactStorageDAO.updateName(name, number)) {
             System.out.println("The Name is Updated");
         } else {
@@ -69,8 +66,8 @@ public class ContactService {
 
     public void updateNumber(long oldNumber, long newNumber) throws InvalidEnteryException, SQLException {
 
-        checkFor_10_Digit_PhoneNumber(oldNumber);
-        checkFor_10_Digit_PhoneNumber(newNumber);
+        checker.checkFor_10_Digit_PhoneNumber(oldNumber);
+        checker.checkFor_10_Digit_PhoneNumber(newNumber);
 
         if (contactStorageDAO.updateNumber(oldNumber, newNumber)) {
             System.out.println("The Name is Updated");
@@ -82,7 +79,7 @@ public class ContactService {
 
     public void deleteContact(long number) throws SQLException, InvalidEnteryException {
 
-        checkFor_10_Digit_PhoneNumber(number);
+        checker.checkFor_10_Digit_PhoneNumber(number);
         if (contactStorageDAO.deleteContact(number)) {
             System.out.println("Contact is Deleted");
         } else {
