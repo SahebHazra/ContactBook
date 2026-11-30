@@ -7,6 +7,7 @@ import com.contact.book.util.*;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.List;
 
 public class ContactService {
@@ -23,17 +24,29 @@ public class ContactService {
         checker.checkFor_10_Digit_PhoneNumber(number);
 
         Contact contact = new Contact(name, number);
-        if (contactStorageDAO.addContact(contact)) {
-            System.out.println("Contact Added");
-        } else
-            System.out.println("Fail to add new Contact");
+
+        try {
+            boolean condition = contactStorageDAO.addContact(contact);
+            if (condition) {
+                System.out.println("Contact Added");
+            } else
+                System.out.println("Fail to add new Contact");
+        } catch (SQLIntegrityConstraintViolationException e) {
+            if (e.getErrorCode() == 1062) {
+                System.out.println("Duplicate Entery found ");
+                System.out.print("The Number is Associated With Name ->");
+                contactStorageDAO.searchContactForNumber(number).forEach(System.out::println);
+            } else
+                throw e;
+        }
+
     }
 
     public List<Contact> getAllContacts() throws SQLException {
         return contactStorageDAO.getAllContacts();
     }
 
-    private void searchFormDB(List<Contact> contacts) {
+    private void printResults(List<Contact> contacts) {
         System.out.println("Matched Enterys are");
         int i = 0;
         for (Contact foundContact : contacts) {
@@ -45,11 +58,11 @@ public class ContactService {
     }
 
     public void searchForName(String name) throws SQLException {
-        searchFormDB(contactStorageDAO.searchContactForName(name));
+        printResults(contactStorageDAO.searchContactForName(name));
     }
 
     public void searchForNumber(long number) throws SQLException, InvalidEnteryException {
-        searchFormDB(contactStorageDAO.searchContactForNumber(number));
+        printResults(contactStorageDAO.searchContactForNumber(number));
     }
 
     public void updateName(String name, long number) throws InvalidEnteryException, SQLException {
@@ -70,7 +83,7 @@ public class ContactService {
         checker.checkFor_10_Digit_PhoneNumber(newNumber);
 
         if (contactStorageDAO.updateNumber(oldNumber, newNumber)) {
-            System.out.println("The Name is Updated");
+            System.out.println("The Number is Updated");
         } else {
             System.out.println("Fail to Update");
         }

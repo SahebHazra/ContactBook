@@ -50,7 +50,7 @@ public class App {
             } catch (InvalidEnteryException e) {
                 System.out.println(e);
             } catch (SQLException e) {
-                System.out.println("Server Data Handeling Exception : " + e);
+                System.out.println("Server Data Handeling Exception : " + e.getMessage());
             } catch (NoSuchElementException | EOFException e) {
                 System.out.println("Program Tarmineted Forcefully : " + e.getMessage());
                 return;

@@ -39,14 +39,7 @@ public class ContactStorageDAO {
                 PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
             preparedStatement.setString(1, contact.getName());
             preparedStatement.setLong(2, contact.getNumber());
-            int count = -1;
-            try {
-                count = preparedStatement.executeUpdate();
-            } catch (SQLIntegrityConstraintViolationException e) {
-                for (Contact foundContact : searchContactForNumber(contact.getNumber()))
-                    System.out.println("The Number is Associated With Name : " + foundContact);
-            }
-            return count > 0;
+            return preparedStatement.executeUpdate() > 0;
         }
     }
 
