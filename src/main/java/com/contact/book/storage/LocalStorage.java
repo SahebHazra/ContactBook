@@ -13,18 +13,23 @@ public class LocalStorage {
 
     private static boolean createDirIfNotExist() throws IOException {
         File file = new File(DIR);
-        if (file.isDirectory() && !file.exists()) {
-            if (!file.mkdirs())
-                throw new IOException("Fail to Initialize local directory");
-        }
-        return true;
+
+        if (!file.exists() && !file.mkdirs())
+            throw new IOException("Fail to Initialize local directory");
+
+        return file.isDirectory();
     }
 
     public static void saveContactsLocally(List<Contact> contacts) throws IOException {
 
-        createDirIfNotExist();
-        File file = new File(CSV);
-        file.createNewFile();
+        if (!createDirIfNotExist()) {
+            throw new IOException("path is not a valid Directory");
+        }
+
+        File file = new File(DIR + "/" + CSV);
+        if (!file.exists() && !file.createNewFile()) {
+            throw new IOException("Could not create file: " + file.getPath());
+        }
 
         try (FileWriter writer = new FileWriter(file, false)) {
             String newLine = System.lineSeparator();

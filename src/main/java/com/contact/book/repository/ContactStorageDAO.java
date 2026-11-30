@@ -14,8 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-import javax.management.RuntimeErrorException;
-
 public class ContactStorageDAO {
 
     private static final Dotenv dotenv = Dotenv.load();
@@ -61,7 +59,7 @@ public class ContactStorageDAO {
         try (ResultSet results = preparedStatement.executeQuery()) {
             for (int line = 0; results.next(); line++) {
                 try {
-                    Contact newContact = new Contact(results.getString(1), results.getLong(2));
+                    Contact newContact = new Contact(results.getString("name"), results.getLong("number"));
                     contactList.add(newContact);
                 } catch (InvalidEnteryException e) {
                     System.out.println("Invalid entery fount on line number : " + line);
@@ -72,7 +70,7 @@ public class ContactStorageDAO {
     }
 
     public List<Contact> getAllContacts() throws SQLException {
-        String sql = "SELECT * FROM contact";
+        String sql = "SELECT * FROM contacts";
         try (Connection connection = getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(sql);
                 ResultSet results = preparedStatement.executeQuery();) {
@@ -127,14 +125,7 @@ public class ContactStorageDAO {
                 PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
             preparedStatement.setLong(1, number);
             int count = preparedStatement.executeUpdate();
-
-            boolean condition = count > 0;
-            if (condition) {
-                System.out.println(count + " : Contact Deleted");
-            } else
-                System.out.println("Failed to Delete");
-
-            return condition;
+            return count > 0;
         }
     }
 

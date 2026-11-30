@@ -102,7 +102,7 @@ public class ContactService {
     }
 
     public void deleteContact(long number) throws SQLException {
-        if (isValid_10_Digit_PhoneNumber(number)) {
+        if (!isValid_10_Digit_PhoneNumber(number)) {
             System.out.println("Please check the number!");
             return;
         }
@@ -117,7 +117,7 @@ public class ContactService {
         }
     }
 
-    public void saveContactsLocally() throws IOException, SQLException {
-        LocalStorage.saveContactsLocally(getAllContacts());
+    public void saveContactsLocally() throws IOException,SQLException {
+            LocalStorage.saveContactsLocally(getAllContacts());
     }
 }

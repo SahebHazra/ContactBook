@@ -19,7 +19,7 @@ public class App {
         System.out.println("--------------------------------------");
         System.out.println("1. Add a new contact.");
         System.out.println("2. View all contacts.");
-        System.out.println("3. Search contact by name.");
+        System.out.println("3. Search for contact");
         System.out.println("4. Update contact details.");
         System.out.println("5. Delete a contact.");
         System.out.println("6. Save contacts in a text file.");
@@ -48,7 +48,7 @@ public class App {
             } catch (NumberFormatException | InvalidEnteryException e) {
                 System.out.println("Invalid Input : " + e.getMessage());
             } catch (SQLException e) {
-                System.out.println("Server Data Handeling Exception : " + e.getMessage());
+                System.out.println("Server Data Handeling Exception : " + e);
             } catch (NoSuchElementException | EOFException e) {
                 System.out.println("Program Tarmineted Forcefully : " + e.getMessage());
                 return;
@@ -130,9 +130,13 @@ public class App {
             case "6" -> service.saveContactsLocally();
 
             case "7" -> {
-                service.saveContactsLocally();
-                System.out.println("Good Bye!");
-                isEnd = true;
+                try {
+                    service.saveContactsLocally();
+                    System.out.println("Good Bye!");
+                    isEnd = true;
+                } catch (SQLException e) {
+                    throw new RuntimeException("Fail to Save " + e);
+                }
             }
 
             default -> System.out.println("Pleace Enter between [1-7] ");
