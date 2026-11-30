@@ -28,15 +28,11 @@ public class ContactStorageDAO {
         }
     }
 
-    private Connection getConnection() {
-        try {
-            return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+    private Connection getConnection() throws SQLException {
+        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
     }
 
-    public boolean addContact(Contact contact) throws SQLException, InvalidEnteryException {
+    public boolean addContact(Contact contact) throws SQLException {
         String sql = "INSERT INTO contacts(name,number) VALUES(?,?)";
 
         try (Connection connection = getConnection();
@@ -72,14 +68,13 @@ public class ContactStorageDAO {
     public List<Contact> getAllContacts() throws SQLException {
         String sql = "SELECT * FROM contacts";
         try (Connection connection = getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(sql);
-                ResultSet results = preparedStatement.executeQuery();) {
+                PreparedStatement preparedStatement = connection.prepareStatement(sql);) {
             return getContactsListOf(preparedStatement);
         }
     }
 
     public List<Contact> searchContactForNumber(long number) throws SQLException {
-        String sql = "SELECT * FROM contacts WHERE number=%?%";
+        String sql = "SELECT * FROM contacts WHERE number=? ";
         try (Connection connection = getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
             preparedStatement.setLong(1, number);
@@ -88,7 +83,7 @@ public class ContactStorageDAO {
     }
 
     public List<Contact> searchContactForName(String name) throws SQLException {
-        String sql = "SELECT * FROM contacts WHERE name=%?%";
+        String sql = "SELECT * FROM contacts WHERE name LIKE ?";
         try (Connection connection = getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
             preparedStatement.setString(1, name);
@@ -97,7 +92,7 @@ public class ContactStorageDAO {
     }
 
     public boolean updateName(String newName, long number) throws SQLException {
-        String sql = "ALTER TABLE contacts SET name=? WHERE number=?";
+        String sql = "UPDATE contacts SET name=? WHERE number=?";
         try (Connection connection = getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(sql);) {
             preparedStatement.setString(1, newName);
@@ -108,7 +103,7 @@ public class ContactStorageDAO {
     }
 
     public boolean updateNumber(long oldNumber, long newNumber) throws SQLException {
-        String sql = "ALTER TABLE contacts SET number=? WHERE number=?";
+        String sql = "UPDATE contacts SET number=? WHERE number=?";
         try (Connection connection = getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(sql);) {
             preparedStatement.setLong(1, newNumber);

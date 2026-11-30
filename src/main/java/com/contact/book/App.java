@@ -1,12 +1,15 @@
 package com.contact.book;
 
+import com.contact.book.model.Contact;
 import com.contact.book.repository.ContactStorageDAO;
 import com.contact.book.service.ContactService;
 import com.contact.book.util.InvalidEnteryException;
+import com.mysql.cj.exceptions.UnableToConnectException;
 
 import java.io.EOFException;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
@@ -45,10 +48,10 @@ public class App {
             try {
                 String option = sc.nextLine().trim();
                 runMenu(option);
-            } catch (NumberFormatException | InvalidEnteryException e) {
-                System.out.println("Invalid Input : " + e.getMessage());
+            } catch (InvalidEnteryException e) {
+                System.out.println(e);
             } catch (SQLException e) {
-                System.out.println("Server Data Handeling Exception : " + e);
+                System.out.println("Server Data Handeling Exception : " + e.getMessage());
             } catch (NoSuchElementException | EOFException e) {
                 System.out.println("Program Tarmineted Forcefully : " + e.getMessage());
                 return;
@@ -68,22 +71,42 @@ public class App {
         return input;
     }
 
+    public static long getInputOfLong(String message) {
+        int turn = 1;
+        for (; turn < 4; turn++) {
+            try {
+                if (turn > 1)
+                    System.out.print("Try " + turn + " : ");
+                return Long.parseLong(takeInput(message));
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid Input type -> " + e);
+            }
+        }
+        System.out.println("Enterd wrong input " + (turn - 1) + " times");
+        return Long.MIN_VALUE;
+    }
+
     public static void runMenu(String option)
-            throws InvalidEnteryException, NumberFormatException, SQLException, IOException {
+            throws InvalidEnteryException, SQLException, IOException {
         switch (option) {
             case "1" -> {
                 String name = takeInput("Enter Name : ");
-                Long number = Long.parseLong(takeInput("Enter Number : "));
+                Long number = getInputOfLong("Enter Number : ");
+                if (number == Long.MIN_VALUE)
+                    return;
                 service.addContact(name, number);
             }
 
             case "2" -> {
-                var contacts = service.getAllContacts();
+                List<Contact> contacts = service.getAllContacts();
                 if (contacts.isEmpty()) {
                     System.out.println("No contacts available.");
                 } else {
                     System.out.println("Avilable Contacts are -> ");
-                    contacts.forEach(System.out::println);
+                    int i = 1;
+                    for (Contact contact : contacts) {
+                        System.out.println((i++) + " : " + contact);
+                    }
                 }
             }
 
@@ -96,7 +119,9 @@ public class App {
                     String name = takeInput("Enter Name : ");
                     service.searchForName(name);
                 } else if (type.equals("2")) {
-                    Long number = Long.parseLong(takeInput("Enter Number : "));
+                    Long number = getInputOfLong("Enter Number : ");
+                    if (number == Long.MIN_VALUE)
+                        return;
                     service.searchForNumber(number);
                 } else
                     System.out.println("Not a Valid Type");
@@ -107,23 +132,30 @@ public class App {
                 System.out.println("2: Update the Number ");
                 String type = takeInput("TYPE : ");
 
-                if (type != "1" && type != "2") {
+                if (!type.equals("1") && !type.equals("2")) {
                     System.out.println("Not a Valid Type");
                     return;
                 }
-                Long OGNumber = Long.parseLong(takeInput("Enter originalNumber : "));
-                if (type.equals("1")) {
-                    String name = takeInput("Enter newName : ");
-                    service.updateName(name, OGNumber);
 
+                Long oldNumber = getInputOfLong("Enter oldNumber : ");
+                if (oldNumber == Long.MIN_VALUE)
+                    return;
+
+                if (type.equals("1")) {
+                    String name = takeInput("Enter Name : ");
+                    service.updateName(name, oldNumber);
                 } else if (type.equals("2")) {
-                    Long newNumber = Long.parseLong(takeInput("Enter newNumber : "));
-                    service.updateNumber(OGNumber, newNumber);
+                    Long newNumber = getInputOfLong("Enter newNumber : ");
+                    if (newNumber == Long.MIN_VALUE)
+                        return;
+                    service.updateNumber(oldNumber, newNumber);
                 }
             }
 
             case "5" -> {
-                Long number = Long.parseLong(takeInput("Enter Number : "));
+                Long number = getInputOfLong("Enter Number : ");
+                if (number == Long.MIN_VALUE)
+                    return;
                 service.deleteContact(number);
             }
 
@@ -135,7 +167,7 @@ public class App {
                     System.out.println("Good Bye!");
                     isEnd = true;
                 } catch (SQLException e) {
-                    throw new RuntimeException("Fail to Save " + e);
+                    throw new UnableToConnectException(e);
                 }
             }
 

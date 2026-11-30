@@ -33,14 +33,14 @@ public class LocalStorage {
 
         try (FileWriter writer = new FileWriter(file, false)) {
             String newLine = System.lineSeparator();
-            writer.write(" Name   :   Number " + newLine);
+            writer.write("Name, Number " + newLine);
             if (contacts.isEmpty()) {
                 System.out.println("There not records");
                 return;
             }
             for (Contact contact : contacts) {
                 String name = contact.getName().replace("\"", "\"\"");
-                writer.write(name + ", " + contact.getNumber() + newLine);
+                writer.write("\"" + name + "\"" + ", " + contact.getNumber() + newLine);
             }
             System.out.println("Contacts Are Saved Locally");
         }

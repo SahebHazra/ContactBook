@@ -2,10 +2,8 @@
 .env
 .vscode
 
+data
 target/*
 *.class
 
-
-*.md
-LocalContacts.txt
 project.md

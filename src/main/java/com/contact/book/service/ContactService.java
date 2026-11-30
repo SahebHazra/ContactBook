@@ -7,32 +7,28 @@ import com.contact.book.util.InvalidEnteryException;
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.HashMap;
 import java.util.List;
 
 public class ContactService {
     private ContactStorageDAO contactStorageDAO;
-    private static HashMap<Long, Contact> contactEntery;
 
     public ContactService(ContactStorageDAO contactStorageDAO) {
         this.contactStorageDAO = contactStorageDAO;
-        contactEntery = new HashMap<>();
     }
 
-    private boolean isValid_10_Digit_PhoneNumber(long number) {
+    private void checkFor_10_Digit_PhoneNumber(long number) throws InvalidEnteryException {
         int length = Long.toString(number).length();
-        return length == 10;
+        if (length != 10)
+            throw new InvalidEnteryException("Invalid Number Length,  : " + number);
     }
 
     public void addContact(String name, long number) throws InvalidEnteryException, SQLException {
         if (name == null || name.isBlank())
             throw new InvalidEnteryException("Invalid Entery For Name : " + name);
-        if (!isValid_10_Digit_PhoneNumber(number))
-            throw new InvalidEnteryException("Invalid Entery For Number : " + number);
+        checkFor_10_Digit_PhoneNumber(number);
 
         Contact contact = new Contact(name, number);
         if (contactStorageDAO.addContact(contact)) {
-            contactEntery.put(number, contact);
             System.out.println("Contact Added");
         } else
             System.out.println("Fail to add new Contact");
@@ -58,23 +54,13 @@ public class ContactService {
     }
 
     public void searchForNumber(long number) throws SQLException, InvalidEnteryException {
-        if (contactEntery.containsKey(number)) {
-            System.out.println("Found -> " + contactEntery.get(number));
-        } else {
-            searchFormDB(contactStorageDAO.searchContactForNumber(number));
-        }
+        searchFormDB(contactStorageDAO.searchContactForNumber(number));
     }
 
     public void updateName(String name, long number) throws InvalidEnteryException, SQLException {
 
-        if (!isValid_10_Digit_PhoneNumber(number)) {
-            System.out.println("Please check the number!");
-            return;
-        }
-
+        checkFor_10_Digit_PhoneNumber(number);
         if (contactStorageDAO.updateName(name, number)) {
-            if (contactEntery.containsKey(number))
-                contactEntery.get(number).setName(name);
             System.out.println("The Name is Updated");
         } else {
             System.out.println("Fail to Update");
@@ -83,17 +69,10 @@ public class ContactService {
 
     public void updateNumber(long oldNumber, long newNumber) throws InvalidEnteryException, SQLException {
 
-        if (!isValid_10_Digit_PhoneNumber(oldNumber) || !isValid_10_Digit_PhoneNumber(newNumber)) {
-            System.out.println("Please check the number!");
-            return;
-        }
+        checkFor_10_Digit_PhoneNumber(oldNumber);
+        checkFor_10_Digit_PhoneNumber(newNumber);
 
         if (contactStorageDAO.updateNumber(oldNumber, newNumber)) {
-            String name = contactEntery.get(oldNumber).getName();
-            if (contactEntery.containsKey(oldNumber)) {
-                contactEntery.remove(oldNumber);
-                contactEntery.put(newNumber, new Contact(name, newNumber));
-            }
             System.out.println("The Name is Updated");
         } else {
             System.out.println("Fail to Update");
@@ -101,23 +80,17 @@ public class ContactService {
 
     }
 
-    public void deleteContact(long number) throws SQLException {
-        if (!isValid_10_Digit_PhoneNumber(number)) {
-            System.out.println("Please check the number!");
-            return;
-        }
+    public void deleteContact(long number) throws SQLException, InvalidEnteryException {
 
-        else if (contactStorageDAO.deleteContact(number)) {
-            if (contactEntery.containsKey(number)) {
-                contactEntery.remove(number);
-            }
+        checkFor_10_Digit_PhoneNumber(number);
+        if (contactStorageDAO.deleteContact(number)) {
             System.out.println("Contact is Deleted");
         } else {
             System.out.println("Fail to Deleted");
         }
     }
 
-    public void saveContactsLocally() throws IOException,SQLException {
-            LocalStorage.saveContactsLocally(getAllContacts());
+    public void saveContactsLocally() throws IOException, SQLException {
+        LocalStorage.saveContactsLocally(getAllContacts());
     }
 }
