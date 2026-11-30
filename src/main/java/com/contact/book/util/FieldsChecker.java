@@ -15,7 +15,6 @@ public class FieldsChecker {
     }
 
     public void checkFor_Name(String name) throws InvalidEnteryException {
-        name = name.trim();
         if (name == null || name.isBlank())
             throw new InvalidEnteryException("Invalid Entery For Name : " + name);
     }
