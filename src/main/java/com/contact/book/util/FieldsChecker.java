@@ -4,7 +4,7 @@ public class FieldsChecker {
 
     public void checkFor_10_Digit_PhoneNumber(long number) throws InvalidEnteryException {
         int length = Long.toString(number).length();
-        if (length != 10)
+        if (length != 10 || number <= 0)
             throw new InvalidEnteryException("Invalid Number Length,  : " + number);
     }
 

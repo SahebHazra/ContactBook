@@ -4,7 +4,6 @@ import com.contact.book.model.Contact;
 import com.contact.book.repository.ContactStorageDAO;
 import com.contact.book.service.ContactService;
 import com.contact.book.util.InvalidEnteryException;
-import com.mysql.cj.exceptions.UnableToConnectException;
 
 import java.io.EOFException;
 import java.io.IOException;
@@ -51,7 +50,7 @@ public class App {
             } catch (InvalidEnteryException e) {
                 System.out.println(e);
             } catch (SQLException e) {
-                System.out.println("Server Data Handeling Exception : " + e.getMessage());
+                System.out.println("Server Data Handeling Exception : " + e);
             } catch (NoSuchElementException | EOFException e) {
                 System.out.println("Program Tarmineted Forcefully : " + e.getMessage());
                 return;
@@ -67,7 +66,7 @@ public class App {
 
     public static String takeInput(String message) {
         System.out.print(message);
-        String input = sc.nextLine();
+        String input = sc.nextLine().trim();
         return input;
     }
 
@@ -162,13 +161,9 @@ public class App {
             case "6" -> service.saveContactsLocally();
 
             case "7" -> {
-                try {
-                    service.saveContactsLocally();
-                    System.out.println("Good Bye!");
-                    isEnd = true;
-                } catch (SQLException e) {
-                    throw new UnableToConnectException(e);
-                }
+                isEnd = true;
+                service.saveContactsLocally();
+                System.out.println("Good Bye!");
             }
 
             default -> System.out.println("Pleace Enter between [1-7] ");

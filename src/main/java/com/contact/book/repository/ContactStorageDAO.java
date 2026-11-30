@@ -9,7 +9,7 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -39,12 +39,12 @@ public class ContactStorageDAO {
                 PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
             preparedStatement.setString(1, contact.getName());
             preparedStatement.setLong(2, contact.getNumber());
-            int count = preparedStatement.executeUpdate();
-
-            if (count <= 0) {
-                for (Contact foundContact : searchContactForNumber(contact.getNumber())) {
+            int count = -1;
+            try {
+                count = preparedStatement.executeUpdate();
+            } catch (SQLIntegrityConstraintViolationException e) {
+                for (Contact foundContact : searchContactForNumber(contact.getNumber()))
                     System.out.println("The Number is Associated With Name : " + foundContact);
-                }
             }
             return count > 0;
         }
@@ -86,7 +86,7 @@ public class ContactStorageDAO {
         String sql = "SELECT * FROM contacts WHERE name LIKE ?";
         try (Connection connection = getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
-            preparedStatement.setString(1, name);
+            preparedStatement.setString(1, "%" + name.trim() + "%");
             return getContactsListOf(preparedStatement);
         }
     }
@@ -95,7 +95,7 @@ public class ContactStorageDAO {
         String sql = "UPDATE contacts SET name=? WHERE number=?";
         try (Connection connection = getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(sql);) {
-            preparedStatement.setString(1, newName);
+            preparedStatement.setString(1, newName.trim());
             preparedStatement.setLong(2, number);
 
             return preparedStatement.executeUpdate() > 0;
