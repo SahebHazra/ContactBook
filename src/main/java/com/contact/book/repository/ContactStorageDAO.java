@@ -66,10 +66,17 @@ public class ContactStorageDAO {
     }
 
     public List<Contact> searchContactForNumber(String number) throws SQLException {
-        String sql = "SELECT * FROM contacts WHERE number=? ";
+        if (number == null || number.isBlank())
+            return List.of();
+
+        number = number.trim();
+        boolean isLengthEqual10 = number.length() == 10;
+        String sql = "SELECT * FROM contacts WHERE number" + ((isLengthEqual10) ? " = ? " : " LIKE ? ");
+
         try (Connection connection = getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
-            preparedStatement.setString(1, number);
+
+            preparedStatement.setString(1, (isLengthEqual10) ? number : "%" + number + "%");
             return getContactsListOf(preparedStatement);
         }
     }
