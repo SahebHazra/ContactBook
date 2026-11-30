@@ -9,7 +9,6 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -38,7 +37,7 @@ public class ContactStorageDAO {
         try (Connection connection = getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
             preparedStatement.setString(1, contact.getName());
-            preparedStatement.setLong(2, contact.getNumber());
+            preparedStatement.setString(2, contact.getNumber());
             return preparedStatement.executeUpdate() > 0;
         }
     }
@@ -48,7 +47,7 @@ public class ContactStorageDAO {
         try (ResultSet results = preparedStatement.executeQuery()) {
             for (int line = 0; results.next(); line++) {
                 try {
-                    Contact newContact = new Contact(results.getString("name"), results.getLong("number"));
+                    Contact newContact = new Contact(results.getString("name"), results.getString("number"));
                     contactList.add(newContact);
                 } catch (InvalidEnteryException e) {
                     System.out.println("Invalid entery fount on line number : " + line);
@@ -66,11 +65,11 @@ public class ContactStorageDAO {
         }
     }
 
-    public List<Contact> searchContactForNumber(long number) throws SQLException {
+    public List<Contact> searchContactForNumber(String number) throws SQLException {
         String sql = "SELECT * FROM contacts WHERE number=? ";
         try (Connection connection = getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
-            preparedStatement.setLong(1, number);
+            preparedStatement.setString(1, number);
             return getContactsListOf(preparedStatement);
         }
     }
@@ -84,34 +83,34 @@ public class ContactStorageDAO {
         }
     }
 
-    public boolean updateName(String newName, long number) throws SQLException {
+    public boolean updateName(String newName, String number) throws SQLException {
         String sql = "UPDATE contacts SET name=? WHERE number=?";
         try (Connection connection = getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(sql);) {
             preparedStatement.setString(1, newName.trim());
-            preparedStatement.setLong(2, number);
+            preparedStatement.setString(2, number);
 
             return preparedStatement.executeUpdate() > 0;
         }
     }
 
-    public boolean updateNumber(long oldNumber, long newNumber) throws SQLException {
+    public boolean updateNumber(String oldNumber, String newNumber) throws SQLException {
         String sql = "UPDATE contacts SET number=? WHERE number=?";
         try (Connection connection = getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(sql);) {
-            preparedStatement.setLong(1, newNumber);
-            preparedStatement.setLong(2, oldNumber);
+            preparedStatement.setString(1, newNumber);
+            preparedStatement.setString(2, oldNumber);
 
             return preparedStatement.executeUpdate() > 0;
         }
     }
 
-    public boolean deleteContact(long number) throws SQLException, NoSuchElementException {
+    public boolean deleteContact(String number) throws SQLException, NoSuchElementException {
         String sql = "DELETE FROM contacts WHERE number=?";
 
         try (Connection connection = getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
-            preparedStatement.setLong(1, number);
+            preparedStatement.setString(1, number);
             int count = preparedStatement.executeUpdate();
             return count > 0;
         }

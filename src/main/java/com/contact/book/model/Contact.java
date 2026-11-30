@@ -4,14 +4,14 @@ import com.contact.book.util.*;
 
 public class Contact {
     private String name;
-    private long number;
+    private String number;
     private static FieldsChecker checker;
 
     static {
         checker = new FieldsChecker();
     }
 
-    public Contact(String name, long number) throws InvalidEnteryException {
+    public Contact(String name, String number) throws InvalidEnteryException {
         setName(name);
         setNumber(number);
     }
@@ -21,7 +21,7 @@ public class Contact {
         this.name = name;
     }
 
-    public void setNumber(long number) throws InvalidEnteryException {
+    public void setNumber(String number) throws InvalidEnteryException {
         checker.checkFor_10_Digit_PhoneNumber(number);
         this.number = number;
     }
@@ -30,7 +30,7 @@ public class Contact {
         return name;
     }
 
-    public long getNumber() {
+    public String getNumber() {
         return number;
     }
 

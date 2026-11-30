@@ -70,29 +70,27 @@ public class App {
         return input;
     }
 
-    public static long getInputOfLong(String message) {
-        int turn = 1;
-        for (; turn < 4; turn++) {
-            try {
-                if (turn > 1)
-                    System.out.print("Try " + turn + " : ");
-                return Long.parseLong(takeInput(message));
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid Input type -> " + e);
-            }
-        }
-        System.out.println("Enterd wrong input " + (turn - 1) + " times");
-        return Long.MIN_VALUE;
-    }
+    // public static long takeInput(String message) {
+    // int turn = 1;
+    // for (; turn < 4; turn++) {
+    // try {
+    // if (turn > 1)
+    // System.out.print("Try " + turn + " : ");
+    // return Long.parseLong(takeInput(message));
+    // } catch (NumberFormatException e) {
+    // System.out.println("Invalid Input type -> " + e);
+    // }
+    // }
+    // System.out.println("Enterd wrong input " + (turn - 1) + " times");
+    // return Long.MIN_VALUE;
+    // }
 
     public static void runMenu(String option)
             throws InvalidEnteryException, SQLException, IOException {
         switch (option) {
             case "1" -> {
                 String name = takeInput("Enter Name : ");
-                Long number = getInputOfLong("Enter Number : ");
-                if (number == Long.MIN_VALUE)
-                    return;
+                String number = takeInput("Enter Number : ");
                 service.addContact(name, number);
             }
 
@@ -118,9 +116,7 @@ public class App {
                     String name = takeInput("Enter Name : ");
                     service.searchForName(name);
                 } else if (type.equals("2")) {
-                    Long number = getInputOfLong("Enter Number : ");
-                    if (number == Long.MIN_VALUE)
-                        return;
+                    String number = takeInput("Enter Number : ");
                     service.searchForNumber(number);
                 } else
                     System.out.println("Not a Valid Type");
@@ -136,33 +132,35 @@ public class App {
                     return;
                 }
 
-                Long oldNumber = getInputOfLong("Enter oldNumber : ");
-                if (oldNumber == Long.MIN_VALUE)
-                    return;
-
+                String oldNumber = takeInput("Enter oldNumber : ");
                 if (type.equals("1")) {
                     String name = takeInput("Enter Name : ");
                     service.updateName(name, oldNumber);
                 } else if (type.equals("2")) {
-                    Long newNumber = getInputOfLong("Enter newNumber : ");
-                    if (newNumber == Long.MIN_VALUE)
-                        return;
+                    String newNumber = takeInput("Enter newNumber : ");
                     service.updateNumber(oldNumber, newNumber);
                 }
             }
 
             case "5" -> {
-                Long number = getInputOfLong("Enter Number : ");
-                if (number == Long.MIN_VALUE)
-                    return;
+                String number = takeInput("Enter Number : ");
                 service.deleteContact(number);
             }
 
             case "6" -> service.saveContactsLocally();
 
             case "7" -> {
-                isEnd = true;
-                service.saveContactsLocally();
+                try {
+                    service.saveContactsLocally();
+                    isEnd = true;
+                } catch (SQLException | IOException e) {
+                    System.out.println("An Error Occer : " + e.getMessage());
+                    String ans = takeInput("Wann'a force Exit ? [y/n] : "); // default behaviour 'n'
+                    if (ans.equalsIgnoreCase("y")) {
+                        isEnd = true;
+                    } else
+                        throw e;
+                }
                 System.out.println("Good Bye!");
             }
 

@@ -19,7 +19,7 @@ public class ContactService {
         checker = new FieldsChecker();
     }
 
-    public void addContact(String name, long number) throws InvalidEnteryException, SQLException {
+    public void addContact(String name, String number) throws InvalidEnteryException, SQLException {
         checker.checkFor_Name(name);
         checker.checkFor_10_Digit_PhoneNumber(number);
 
@@ -61,11 +61,11 @@ public class ContactService {
         printResults(contactStorageDAO.searchContactForName(name));
     }
 
-    public void searchForNumber(long number) throws SQLException, InvalidEnteryException {
+    public void searchForNumber(String number) throws SQLException, InvalidEnteryException {
         printResults(contactStorageDAO.searchContactForNumber(number));
     }
 
-    public void updateName(String name, long number) throws InvalidEnteryException, SQLException {
+    public void updateName(String name, String number) throws InvalidEnteryException, SQLException {
 
         checker.checkFor_Name(name);
         checker.checkFor_10_Digit_PhoneNumber(number);
@@ -77,7 +77,7 @@ public class ContactService {
         }
     }
 
-    public void updateNumber(long oldNumber, long newNumber) throws InvalidEnteryException, SQLException {
+    public void updateNumber(String oldNumber, String newNumber) throws InvalidEnteryException, SQLException {
 
         checker.checkFor_10_Digit_PhoneNumber(oldNumber);
         checker.checkFor_10_Digit_PhoneNumber(newNumber);
@@ -90,7 +90,7 @@ public class ContactService {
 
     }
 
-    public void deleteContact(long number) throws SQLException, InvalidEnteryException {
+    public void deleteContact(String number) throws SQLException, InvalidEnteryException {
 
         checker.checkFor_10_Digit_PhoneNumber(number);
         if (contactStorageDAO.deleteContact(number)) {
